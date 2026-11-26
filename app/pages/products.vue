@@ -23,11 +23,12 @@
           <div>
             <h1 class="text-h4 font-weight-bold">Product Management</h1>
             <p class="text-medium-emphasis mt-1 mb-0">
-              Manage your e-commerce products
+              {{ READ_ONLY ? 'View-only: adding, editing and deleting products is turned off' : 'Manage your e-commerce products' }}
             </p>
           </div>
 
           <v-btn
+            v-if="!READ_ONLY"
             color="primary"
             prepend-icon="plus"
             size="large"
@@ -111,7 +112,7 @@
             <v-icon icon="package-open" size="64" color="grey" />
             <h3 class="mt-4">No Products Found</h3>
             <p class="text-medium-emphasis mt-2">
-              Add your first product or try another search.
+              {{ READ_ONLY ? 'Try another search.' : 'Add your first product or try another search.' }}
             </p>
           </v-card-text>
         </v-card>
@@ -147,8 +148,8 @@
 
               <div class="pm-actions">
                 <v-btn icon="eye" variant="text" color="info" size="small" :aria-label="`View ${product.name}`" @click="viewProduct(product)" />
-                <v-btn icon="pencil" variant="text" color="primary" size="small" :aria-label="`Edit ${product.name}`" @click="openEditDialog(product)" />
-                <v-btn icon="trash" variant="text" color="error" size="small" :aria-label="`Delete ${product.name}`" @click="openDeleteDialog(product)" />
+                <v-btn v-if="!READ_ONLY" icon="pencil" variant="text" color="primary" size="small" :aria-label="`Edit ${product.name}`" @click="openEditDialog(product)" />
+                <v-btn v-if="!READ_ONLY" icon="trash" variant="text" color="error" size="small" :aria-label="`Delete ${product.name}`" @click="openDeleteDialog(product)" />
               </div>
             </div>
           </li>
@@ -213,8 +214,8 @@
                 <td>
                   <div class="d-flex justify-center ga-1">
                     <v-btn icon="eye" variant="text" color="info" size="small" @click="viewProduct(product)" />
-                    <v-btn icon="pencil" variant="text" color="primary" size="small" @click="openEditDialog(product)" />
-                    <v-btn icon="trash" variant="text" color="error" size="small" @click="openDeleteDialog(product)" />
+                    <v-btn v-if="!READ_ONLY" icon="pencil" variant="text" color="primary" size="small" @click="openEditDialog(product)" />
+                    <v-btn v-if="!READ_ONLY" icon="trash" variant="text" color="error" size="small" @click="openDeleteDialog(product)" />
                   </div>
                 </td>
               </tr>
@@ -524,6 +525,10 @@ useHead({
 })
 
 const { STRAPI_URL } = useStrapi()
+
+// The API no longer lets the public change products (minekartt-server/src/index.ts),
+// so the add / edit / delete controls are hidden. Set to false to bring them back.
+const READ_ONLY = true
 
 // ===== 9. State variables =====
 const products = ref([])
